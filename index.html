@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#060916" />
+  <meta name="description" content="Culminância da Eletiva Futurismo 2050 — EE Profª. Ana Franco da Rocha Brando (Jaú/SP). Viaje no tempo até 2050, suba a Escada dos Valores e explore as 10 salas virtuais — os projetos dos estudantes e a sala especial dos professores." />
+  <title>Culminância Futurismo 2050 · EE Profª. Ana Franco da Rocha Brando</title>
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2300f0ff'/%3E%3Cstop offset='100%25' stop-color='%23ff2bd6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23060916'/%3E%3Crect x='4' y='4' width='56' height='56' rx='13' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='20' fill='url(%23g)'%3E2050%3C/text%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Orbitron:wght@500;700;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="preload" as="image" href="./assets/escola-hoje.jpg" />
+
+  <link rel="stylesheet" href="./src/styles/base.css" />
+  <link rel="stylesheet" href="./src/styles/journey.css" />
+  <link rel="stylesheet" href="./src/styles/walkthrough.css" />
+  <link rel="stylesheet" href="./src/styles/corridor.css" />
+</head>
+<body>
+  <header id="global-hud" class="hud hud--facade" role="banner">
+    <div class="hud__left">
+      <button id="hud-brand" class="hud__brand" type="button" title="Voltar ao início da jornada">
+        <span class="hud__brand-dot" aria-hidden="true"></span>
+        <span class="hud__brand-label">EE ANA FRANCO <span class="hud__brand-sep">·</span> <span class="hud__brand-year">2050</span></span>
+      </button>
+
+      <div id="hud-breadcrumb" class="hud__breadcrumb" aria-live="polite">2026 · ENTRADA</div>
+    </div>
+
+    <nav class="hud__actions" aria-label="Controles globais">
+      <button id="hud-passport" class="hud__pill hud__passport" type="button" title="Abrir Mapa das Salas e Passaporte 2050" aria-label="Passaporte 2050: salas visitadas">
+        <svg class="hud__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2l2.4 4.86 5.36.78-3.88 3.78.92 5.34L12 14.24 7.2 16.76l.92-5.34L4.24 7.64l5.36-.78L12 2z" />
+        </svg>
+        <span class="hud__passport-text"><span id="passport-count">0</span>/10 <span class="hud__passport-word">Salas</span></span>
+        <span class="hud__passport-bar" aria-hidden="true"><span class="hud__passport-fill"></span></span>
+      </button>
+
+      <button id="btn-open-map" class="hud__pill hud__map-btn" type="button" aria-haspopup="dialog" aria-controls="map-drawer" aria-expanded="false" title="Abrir Mapa das 10 Salas">
+        <svg class="hud__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
+          <line x1="9" y1="3" x2="9" y2="18" />
+          <line x1="15" y1="6" x2="15" y2="21" />
+        </svg>
+        <span class="hud__btn-label">Mapa das Salas</span>
+      </button>
+
+      <button id="btn-toggle-audio" class="hud__icon-btn" type="button" aria-pressed="true" aria-label="Alternar efeitos sonoros" title="Efeitos sonoros: ligados">
+        <svg class="hud__icon hud__icon--sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+        </svg>
+        <svg class="hud__icon hud__icon--sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <line x1="22" y1="9" x2="16" y2="15" />
+          <line x1="16" y1="9" x2="22" y2="15" />
+        </svg>
+      </button>
+    </nav>
+  </header>
+
+  <main id="stage" class="stage">
+    <section id="scene-facade" class="scene scene--active" data-scene="facade" aria-label="Fachada da Escola Hoje"></section>
+    <section id="scene-timetravel" class="scene" data-scene="timetravel" aria-label="Viagem no Tempo até 2050"></section>
+    <section id="scene-walkthrough" class="scene" data-scene="walkthrough" aria-label="Entrada Street View 2050"></section>
+    <section id="scene-staircase" class="scene" data-scene="staircase" aria-label="Escada dos Valores 2050"></section>
+    <section id="scene-corridor" class="scene" data-scene="corridor" aria-label="Corredor Virtual 2050"></section>
+  </main>
+
+  <div id="room-overlay" class="room-overlay" aria-hidden="true"></div>
+  <aside id="map-drawer" class="map-drawer" aria-hidden="true"></aside>
+
+  <div id="passport-celebration" class="celebration-modal" role="dialog" aria-modal="true" aria-labelledby="celebration-title" aria-hidden="true">
+    <div class="celebration-modal__backdrop" data-celebration-close></div>
+    <div class="celebration-modal__card glass-card">
+      <div class="celebration-modal__glow" aria-hidden="true"></div>
+
+      <div class="celebration-modal__emblem" aria-hidden="true">
+        <div class="celebration-modal__ring"></div>
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M24 5l4.9 9.9 10.9 1.6-7.9 7.7 1.9 10.8L24 29.9 14.2 35l1.9-10.8-7.9-7.7 10.9-1.6L24 5z" />
+          <circle cx="24" cy="22" r="4" />
+        </svg>
+      </div>
+
+      <span class="celebration-modal__badge">PASSAPORTE 2050 COMPLETO · 10/10 SALAS</span>
+      <h2 id="celebration-title" class="celebration-modal__title">Missão Futurismo Concluída!</h2>
+      <p class="celebration-modal__desc">
+        Parabéns! Você visitou todas as 10 salas da Eletiva <strong>Futurismo</strong> — os 9 laboratórios interativos desenvolvidos pelos estudantes (da saúde e robótica às imersões em Realidade Virtual e à Base Marte) e a sala especial <strong>Conheça os Professores</strong>.
+      </p>
+
+      <div class="celebration-modal__credits">
+        <p class="celebration-modal__school">EE Profª. Ana Franco da Rocha Brando — Jaú · URE — Jaú/SP</p>
+        <p class="celebration-modal__teachers">Professores: Felipe Camargo · Rogério Silva</p>
+        <p class="celebration-modal__motto">Formar Jovem Protagonista · Educação 5.0</p>
+      </div>
+
+      <div class="celebration-modal__actions">
+        <button id="btn-close-celebration" class="btn-neon" type="button">Continuar Explorando</button>
+        <button id="btn-celebration-facade" class="btn-ghost" type="button">Voltar à Fachada 2026</button>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="./src/data/projects.js"></script>
+  <script defer src="./src/js/audio.js"></script>
+  <script defer src="./src/js/timetravel.js"></script>
+  <script defer src="./src/js/walkthrough.js"></script>
+  <script defer src="./src/js/staircase.js"></script>
+  <script defer src="./src/js/corridor.js"></script>
+  <script defer src="./src/js/room.js"></script>
+  <script defer src="./src/js/app.js"></script>
+</body>
+</html>
