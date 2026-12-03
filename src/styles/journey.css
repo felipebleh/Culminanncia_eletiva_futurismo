@@ -1,0 +1,2275 @@
+/* ==========================================================================
+   JOURNEY STYLES — Acts 1 (Facade), 2 (Time Travel 2026→2050), 3 (Staircase)
+   EE Profª. Ana Franco da Rocha Brando — Jaú · Culminância Futurismo 2050
+   ========================================================================== */
+
+/* Shared Scene Layer Foundations */
+#scene-facade,
+#scene-timetravel,
+#scene-staircase {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-deep, #060916);
+  color: var(--text-main, #f4f7ff);
+}
+
+/* ==========================================================================
+   ACT 1 — REAL SCHOOL FACADE (#scene-facade)
+   ========================================================================== */
+
+.facade-scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: calc(var(--hud-height, 68px) + 18px) clamp(18px, 4vw, 60px) clamp(20px, 4vh, 44px);
+}
+
+.facade-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.facade-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transform: scale(1.02);
+  will-change: transform;
+  animation: facadeKenBurns 26s ease-in-out infinite alternate;
+}
+
+@keyframes facadeKenBurns {
+  0% {
+    transform: scale(1.01) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.06) translate3d(-0.8%, -0.6%, 0);
+  }
+}
+
+/* Warm daylight vignette — keeps left sign & water tower sunny & crisp,
+   deepens contrast subtly behind right-side glassmorphic marquee card */
+.facade-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 28% 35%, rgba(255, 226, 168, 0.14) 0%, transparent 48%),
+    linear-gradient(
+      105deg,
+      rgba(6, 10, 24, 0.08) 0%,
+      rgba(6, 10, 24, 0.12) 44%,
+      rgba(6, 10, 28, 0.56) 72%,
+      rgba(6, 9, 22, 0.78) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(6, 9, 22, 0.42) 0%,
+      transparent 22%,
+      transparent 76%,
+      rgba(6, 9, 22, 0.52) 100%
+    );
+}
+
+.facade-particles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Subtle Present-Day Origin Pill (top-left, below HUD, clear of water tower) */
+.facade-origin-chip {
+  position: absolute;
+  top: calc(var(--hud-height, 68px) + 16px);
+  left: clamp(16px, 3vw, 40px);
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(8, 14, 30, 0.66);
+  border: 1px solid rgba(255, 215, 130, 0.38);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-family: var(--font-display, 'Orbitron', sans-serif);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #fff3d1;
+  text-transform: uppercase;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  animation: fadeSlideDown 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.facade-origin-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gold, #ffb703);
+  box-shadow: 0 0 10px var(--gold, #ffb703);
+  animation: pulseSoft 2.2s ease-in-out infinite;
+}
+
+/* Right-aligned Glassmorphic Marquee Card */
+.facade-marquee {
+  position: relative;
+  z-index: 5;
+  width: min(500px, 46vw);
+  min-width: 340px;
+  padding: clamp(22px, 2.8vw, 34px);
+  border-radius: 24px;
+  background: linear-gradient(
+    145deg,
+    rgba(9, 15, 36, 0.82) 0%,
+    rgba(11, 18, 44, 0.74) 55%,
+    rgba(18, 12, 42, 0.8) 100%
+  );
+  border: 1px solid rgba(0, 240, 255, 0.32);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.52),
+    0 0 38px rgba(0, 240, 255, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 1.8vh, 20px);
+  animation: facadeCardEnter 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.facade-marquee::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 25px;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(0, 240, 255, 0.65), rgba(255, 43, 214, 0.45), rgba(255, 183, 3, 0.38));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+@keyframes facadeCardEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(28px, 14px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.facade-badge-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.facade-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: rgba(0, 240, 255, 0.12);
+  border: 1px solid rgba(0, 240, 255, 0.42);
+  font-family: var(--font-display, 'Orbitron', sans-serif);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  color: var(--cyan, #00f0ff);
+  text-transform: uppercase;
+  text-shadow: 0 0 12px rgba(0, 240, 255, 0.45);
+}
+
+.facade-badge-pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cyan, #00f0ff);
+  box-shadow: 0 0 10px var(--cyan, #00f0ff);
+  animation: pulseSoft 1.8s ease-in-out infinite;
+}
+
+.facade-year-span {
+  font-family: var(--font-display, 'Orbitron', sans-serif);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: rgba(244, 247, 255, 0.78);
+}
+
+.facade-year-span strong {
+  color: var(--magenta, #ff2bd6);
+  text-shadow: 0 0 12px rgba(255, 43, 214, 0.55);
+}
+
+.facade-title {
+  margin: 0;
+  font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+  font-size: clamp(1.55rem, 2.5vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
+}
+
+.facade-title-accent {
+  display: inline-block;
+  background: linear-gradient(95deg, #00f0ff 0%, #8b6eff 52%, #ff2bd6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 16px rgba(0, 240, 255, 0.35));
+}
+
+.facade-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 13px 15px;
+  border-radius: 14px;
+  background: rgba(6, 10, 26, 0.52);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.facade-meta-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-family: var(--font-body, 'Inter', system-ui, sans-serif);
+  font-size: clamp(0.84rem, 1.05vw, 0.94rem);
+  line-height: 1.4;
+  color: #eef3ff;
+}
+
+.facade-meta-icon {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  color: var(--cyan, #00f0ff);
+}
+
+.facade-meta-item--teachers .facade-meta-icon {
+  color: var(--gold, #ffb703);
+}
+
+.facade-meta-school strong {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.facade-ure-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(139, 110, 255, 0.24);
+  border: 1px solid rgba(139, 110, 255, 0.48);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #dcd4ff;
+  vertical-align: middle;
+}
+
+.facade-meta-teachers {
+  color: #dbe6ff;
+  font-weight: 500;
+}
+
+.facade-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 11px;
+  margin-top: 2px;
+}
+
+/* Prominent Glowing Hero CTA */
+.facade-hero-cta {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  padding: clamp(14px, 1.8vh, 18px) clamp(18px, 2vw, 24px);
+  border-radius: 16px;
+  border: 1px solid rgba(0, 240, 255, 0.75);
+  background: linear-gradient(125deg, #00c8ff 0%, #5e4bff 52%, #ff2bd6 100%);
+  color: #ffffff;
+  font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+  font-size: clamp(0.95rem, 1.15vw, 1.08rem);
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  box-shadow:
+    0 12px 32px rgba(0, 200, 255, 0.34),
+    0 0 28px rgba(255, 43, 214, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.38);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, filter 0.25s ease;
+}
+
+.facade-hero-cta::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+  transform: skewX(-24deg);
+  animation: ctaSheen 3.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes ctaSheen {
+  0%, 58% {
+    left: -75%;
+  }
+  100% {
+    left: 145%;
+  }
+}
+
+.facade-hero-cta:hover {
+  transform: translateY(-2px) scale(1.012);
+  box-shadow:
+    0 16px 40px rgba(0, 240, 255, 0.48),
+    0 0 42px rgba(255, 43, 214, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  filter: brightness(1.06);
+}
+
+.facade-hero-cta:active {
+  transform: translateY(0) scale(0.99);
+}
+
+.facade-hero-cta-icon {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: rgba(6, 9, 22, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+}
+
+.facade-hero-cta-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.facade-hero-cta-text {
+  flex: 1;
+}
+
+.facade-skip-link {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(218, 232, 255, 0.85);
+  font-family: var(--font-body, 'Inter', system-ui, sans-serif);
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.facade-skip-link:hover {
+  color: var(--cyan, #00f0ff);
+  background: rgba(0, 240, 255, 0.08);
+  border-color: rgba(0, 240, 255, 0.28);
+}
+
+/* ==========================================================================
+   ACT 2 — TIME TRAVEL 2026 → 2050 (#scene-timetravel)
+   ========================================================================== */
+
+.tt-scene {
+  --reveal: 0;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #040712;
+}
+
+/* Pixel-locked dual-image stage (both imgs share exact box & transform!) */
+.tt-stage-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  transform: scale(1);
+  will-change: transform;
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tt-scene--warping .tt-stage-media {
+  animation: ttWarpZoom 4.4s cubic-bezier(0.32, 0.04, 0.2, 1) forwards;
+}
+
+@keyframes ttWarpZoom {
+  0% {
+    transform: scale(1.01);
+  }
+  45% {
+    transform: scale(1.075);
+  }
+  100% {
+    transform: scale(1.0);
+  }
+}
+
+.tt-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  user-select: none;
+  pointer-events: none;
+}
+
+.tt-img--past {
+  z-index: 1;
+}
+
+/* Progressive pixel-aligned clip reveal sweeps left → right across facade */
+.tt-img--future {
+  z-index: 2;
+  clip-path: inset(0 calc((1 - var(--reveal)) * 100%) 0 0);
+  will-change: clip-path;
+}
+
+/* Subtle atmospheric edge vignette so HUD & calendar pop cleanly */
+.tt-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 48%, transparent 32%, rgba(4, 7, 20, 0.58) 100%),
+    linear-gradient(180deg, rgba(4, 7, 20, 0.45) 0%, transparent 20%, transparent 72%, rgba(4, 7, 20, 0.72) 100%);
+  transition: opacity 0.8s ease;
+}
+
+.tt-scene--arrived .tt-vignette {
+  background:
+    radial-gradient(circle at 50% 45%, transparent 48%, rgba(4, 7, 20, 0.36) 100%),
+    linear-gradient(180deg, rgba(4, 7, 20, 0.38) 0%, transparent 18%, transparent 72%, rgba(4, 7, 20, 0.84) 100%);
+}
+
+/* Glowing Cyan/Magenta Temporal Energy Scanline */
+.tt-scanline {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--reveal) * 100%);
+  width: 4px;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #00f0ff 0%, #ffffff 50%, #ff2bd6 100%);
+  box-shadow:
+    0 0 18px 4px rgba(0, 240, 255, 0.95),
+    0 0 46px 12px rgba(255, 43, 214, 0.65),
+    -28px 0 60px 10px rgba(0, 240, 255, 0.35);
+  transition: opacity 0.35s ease;
+  will-change: left, opacity;
+}
+
+.tt-scanline::before {
+  content: '';
+  position: absolute;
+  inset: 0 -24px 0 -90px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 240, 255, 0.14) 55%,
+    rgba(255, 43, 214, 0.28) 92%,
+    transparent 100%
+  );
+}
+
+.tt-scene--warping .tt-scanline {
+  opacity: 1;
+}
+
+.tt-scene--arrived .tt-scanline {
+  opacity: 0;
+}
+
+/* Arrival Energy Flash */
+.tt-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.9) 0%, rgba(0, 240, 255, 0.45) 38%, rgba(255, 43, 214, 0.2) 72%, transparent 100%);
+}
+
+.tt-flash--burst {
+  animation: ttFlashBurst 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes ttFlashBurst {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Warp Streaks & Ambient Cyber Particles Canvas */
+.tt-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* Centerpiece 3D Holographic Flip Calendar */
+.tt-calendar-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--hud-height, 68px) + 12px) 20px 28px;
+  pointer-events: none;
+  perspective: 1200px;
+  transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tt-calendar-wrap--hidden {
+  opacity: 0;
+  transform: scale(1.16) translateY(-18px);
+  pointer-events: none;
+}
+
+.tt-holo-ring {
+  position: absolute;
+  width: min(460px, 84vw);
+  height: min(460px, 84vw);
+  border-radius: 50%;
+  border: 1px dashed rgba(0, 240, 255, 0.34);
+  box-shadow: 0 0 50px rgba(0, 240, 255, 0.14), inset 0 0 40px rgba(255, 43, 214, 0.1);
+  animation: spinSlow 14s linear infinite;
+  pointer-events: none;
+}
+
+.tt-holo-ring--outer {
+  width: min(560px, 94vw);
+  height: min(560px, 94vw);
+  border-style: solid;
+  border-color: rgba(255, 43, 214, 0.18) transparent rgba(0, 240, 255, 0.25) transparent;
+  animation: spinSlowReverse 18s linear infinite;
+}
+
+@keyframes spinSlow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes spinSlowReverse {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+.tt-calendar {
+  position: relative;
+  width: min(440px, 92vw);
+  padding: clamp(18px, 2.6vw, 28px);
+  border-radius: 26px;
+  background: linear-gradient(155deg, rgba(7, 14, 34, 0.86), rgba(14, 10, 38, 0.82));
+  border: 1px solid rgba(0, 240, 255, 0.55);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.65),
+    0 0 52px rgba(0, 240, 255, 0.25),
+    0 0 90px rgba(255, 43, 214, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  transform-style: preserve-3d;
+}
+
+.tt-calendar--2050 {
+  border-color: rgba(255, 43, 214, 0.85);
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.68),
+    0 0 70px rgba(0, 240, 255, 0.48),
+    0 0 110px rgba(255, 43, 214, 0.42);
+}
+
+.tt-cal-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--font-display, 'Orbitron', sans-serif);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--cyan, #00f0ff);
+  text-transform: uppercase;
+}
+
+.tt-cal-date-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(255, 43, 214, 0.16);
+  border: 1px solid rgba(255, 43, 214, 0.45);
+  color: #ffd8f6;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+}
+
+/* 4-Digit 3D Split-Flap Display */
+.tt-year-digits {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1.5vw, 13px);
+  width: 100%;
+  perspective: 900px;
+}
+
+.tt-digit {
+  position: relative;
+  flex: 1;
+  max-width: 90px;
+  height: clamp(82px, 13vh, 114px);
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, rgba(16, 26, 58, 0.96) 0%, rgba(8, 14, 34, 0.96) 49%, rgba(12, 20, 48, 0.96) 51%, rgba(6, 10, 26, 0.98) 100%);
+  border: 1px solid rgba(0, 240, 255, 0.42);
+  box-shadow:
+    0 10px 26px rgba(0, 0, 0, 0.55),
+    inset 0 0 18px rgba(0, 240, 255, 0.14);
+  font-family: var(--font-display, 'Orbitron', sans-serif);
+  font-size: clamp(2.4rem, 6vw, 3.85rem);
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow:
+    0 0 14px rgba(0, 240, 255, 0.85),
+    0 0 32px rgba(0, 240, 255, 0.45);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* Center mechanical calendar split hinge line */
+.tt-digit::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  background: rgba(2, 4, 12, 0.78);
+  box-shadow: 0 1px 0 rgba(0, 240, 255, 0.26);
+  pointer-events: none;
+}
+
+.tt-digit--flip {
+  animation: digitFlip3D 0.19s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes digitFlip3D {
+  0% {
+    transform: rotateX(-68deg) scale(0.95);
+    filter: brightness(1.45);
+  }
+  100% {
+    transform: rotateX(0deg) scale(1);
+    filter: brightness(1);
+  }
+}
+
+.tt-calendar--2050 .tt-digit {
+  border-color: rgba(255, 43, 214, 0.75);
+  color: #fff;
+  text-shadow:
+    0 0 18px rgba(0, 240, 255, 1),
+    0 0 38px rgba(255, 43, 214, 0.85);
+}
+
+/* Progress Rail inside Calendar */
+.tt-progress-wrap {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tt-progress-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.tt-progress-fill {
+  height: 100%;
+  width: calc(var(--reveal) * 100%);
+  border-radius: 999px;
+  background: linear-gradient(90deg, #00f0ff 0%, #8b6eff 55%, #ff2bd6 100%);
+  box-shadow: 0 0 14px rgba(0, 240, 255, 0.8);
+}
+
+.tt-progress-labels {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-display, 'Orbitron', sans-serif);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: rgba(210, 224, 255, 0.72);
+}
+
+/* Milestone Caption under Calendar */
+.tt-milestone {
+  margin-top: 18px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: rgba(8, 14, 34, 0.78);
+  border: 1px solid rgba(0, 240, 255, 0.36);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+  font-size: clamp(0.88rem, 1.35vw, 1.08rem);
+  font-weight: 600;
+  color: #f4f7ff;
+  text-align: center;
+  letter-spacing: 0.01em;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.tt-milestone--pulse {
+  animation: milestonePop 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes milestonePop {
+  0% {
+    opacity: 0.4;
+    transform: translateY(8px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Skip Warp button (visible only while warping) */
+.tt-skip-warp {
+  position: absolute;
+  bottom: 22px;
+  right: 22px;
+  z-index: 9;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(8, 14, 32, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(10px);
+  color: rgba(244, 247, 255, 0.88);
+  font-family: var(--font-body, 'Inter', system-ui, sans-serif);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.3s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.tt-skip-warp:hover {
+  background: rgba(0, 240, 255, 0.16);
+  border-color: var(--cyan, #00f0ff);
+  color: #ffffff;
+}
+
+.tt-scene--arrived .tt-skip-warp {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Floating Bottom 2050 Arrival HUD Bar */
+.tt-arrival-bar {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(14px, 2.8vh, 28px);
+  z-index: 10;
+  width: min(1040px, calc(100% - 28px));
+  padding: clamp(14px, 1.8vw, 20px) clamp(16px, 2.4vw, 26px);
+  border-radius: 22px;
+  background: linear-gradient(135deg, rgba(7, 13, 32, 0.86) 0%, rgba(15, 11, 40, 0.84) 100%);
+  border: 1px solid rgba(0, 240, 255, 0.45);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    0 22px 56px rgba(0, 0, 0, 0.62),
+    0 0 38px rgba(0, 240, 255, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  opacity: 0;
+  transform: translate3d(-50%, 34px, 0);
+  pointer-events: none;
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tt-scene--arrived .tt-arrival-bar {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0);
+  pointer-events: auto;
+}
+
+.tt-arrival-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 240px;
+  flex: 1 1 300px;
+}
+
+.tt-arrival-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-display, 'Orbitron', sans-serif);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--cyan, #00f0ff);
+  text-transform: uppercase;
+}
+
+.tt-arrival-title {
+  margin: 0;
+  font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+  font-size: clamp(0.98rem, 1.35vw, 1.2rem);
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.01em;
+}
+
+.tt-arrival-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tt-cta-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 20px;
+  border-radius: 14px;
+  border: 1px solid rgba(0, 240, 255, 0.78);
+  background: linear-gradient(125deg, #00d4ff 0%, #6850ff 56%, #ff2bd6 100%);
+  color: #ffffff;
+  font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+  font-size: 0.94rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 28px rgba(0, 212, 255, 0.34), 0 0 22px rgba(255, 43, 214, 0.25);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
+}
+
+.tt-cta-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 34px rgba(0, 240, 255, 0.5), 0 0 32px rgba(255, 43, 214, 0.38);
+  filter: brightness(1.06);
+}
+
+.tt-cta-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 11px 15px;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.07);
+  color: #eef3ff;
+  font-family: var(--font-body, 'Inter', system-ui, sans-serif);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.tt-cta-secondary:hover {
+  background: rgba(0, 240, 255, 0.14);
+  border-color: rgba(0, 240, 255, 0.5);
+  color: #ffffff;
+}
+
+.tt-cta-replay {
+  padding: 11px 13px;
+  color: #cfdcf7;
+}
+
+/* ==========================================================================
+   ACT 3 — INTERACTIVE 2050 STAIRCASE OF VALUES (#scene-staircase)
+   ========================================================================== */
+
+.stairs-scene {
+  --climb-progress: 0;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(var(--hud-height, 68px) + 10px) clamp(12px, 2.6vw, 34px) clamp(12px, 2vh, 20px);
+  background: #050816;
+}
+
+/* Parallax / First-Person Camera-Ascent Staircase Background */
+.stairs-bg-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  perspective: 1100px;
+}
+
+.stairs-bg-camera {
+  --bob-x: 0px;
+  --bob-y: 0px;
+  --bob-tilt: 0deg;
+  position: absolute;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  transform: translate3d(var(--bob-x), var(--bob-y), 0) rotate(var(--bob-tilt));
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.stairs-scene--climbing .stairs-bg-camera {
+  transition: transform 0.085s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Thrilling ~230ms Landing-Turn Camera Right/Left Sweep (1º Lance <-> 2º Lance) */
+.stairs-scene--turning-right .stairs-bg-camera {
+  animation: stairsCameraTurnRight 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stairs-scene--turning-left .stairs-bg-camera {
+  animation: stairsCameraTurnLeft 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes stairsCameraTurnRight {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1) rotateY(0deg) rotateZ(0deg);
+    filter: brightness(1);
+  }
+  42% {
+    transform: translate3d(-4.2%, -1.4%, 0) scale(1.06) rotateY(-8deg) rotateZ(-1.35deg);
+    filter: brightness(1.26) saturate(1.25);
+  }
+  74% {
+    transform: translate3d(1.6%, -0.4%, 0) scale(1.03) rotateY(3deg) rotateZ(0.45deg);
+    filter: brightness(1.1);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1) rotateY(0deg) rotateZ(0deg);
+    filter: brightness(1);
+  }
+}
+
+@keyframes stairsCameraTurnLeft {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1) rotateY(0deg) rotateZ(0deg);
+    filter: brightness(1);
+  }
+  42% {
+    transform: translate3d(4.2%, 1%, 0) scale(1.05) rotateY(8deg) rotateZ(1.35deg);
+    filter: brightness(1.22) saturate(1.22);
+  }
+  74% {
+    transform: translate3d(-1.4%, 0.3%, 0) scale(1.02) rotateY(-3deg) rotateZ(-0.4deg);
+    filter: brightness(1.08);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1) rotateY(0deg) rotateZ(0deg);
+    filter: brightness(1);
+  }
+}
+
+.stairs-bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 55%;
+  transform: scale(calc(1.02 + var(--climb-progress) * 0.28)) translate3d(0, calc(var(--climb-progress) * 5.2%), 0);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+  will-change: transform;
+  filter: saturate(1.14) contrast(1.05);
+}
+
+.stairs-scene[data-flight="1"] .stairs-bg-img {
+  transform: scale(calc(1.05 + var(--climb-progress) * 0.28)) translate3d(-1.4%, calc(var(--climb-progress) * 5.8%), 0);
+}
+
+.stairs-scene--climbing .stairs-bg-img {
+  transition: transform 0.19s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+  filter: saturate(1.22) contrast(1.08) brightness(1.06);
+}
+
+.stairs-bg-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(0, 240, 255, 0.09) 0%, rgba(5, 8, 22, 0.46) 62%, rgba(4, 6, 18, 0.86) 100%),
+    linear-gradient(180deg, rgba(5, 8, 22, 0.72) 0%, rgba(5, 8, 22, 0.18) 22%, rgba(5, 8, 22, 0.24) 76%, rgba(5, 8, 22, 0.84) 100%);
+}
+
+/* Directional Neon Optical Sweep during Landing Turn */
+.stairs-turn-sweep {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 240, 255, 0.22) 38%,
+    rgba(255, 255, 255, 0.36) 50%,
+    rgba(255, 43, 214, 0.26) 62%,
+    transparent 100%
+  );
+  transform: translateX(-110%);
+}
+
+.stairs-scene--turning-right .stairs-turn-sweep {
+  animation: stairsTurnSweepRight 0.24s ease-out;
+}
+
+.stairs-scene--turning-left .stairs-turn-sweep {
+  animation: stairsTurnSweepLeft 0.24s ease-out;
+}
+
+@keyframes stairsTurnSweepRight {
+  0% {
+    opacity: 0;
+    transform: translateX(85%);
+  }
+  35% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-95%);
+  }
+}
+
+@keyframes stairsTurnSweepLeft {
+  0% {
+    opacity: 0;
+    transform: translateX(-85%);
+  }
+  35% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(95%);
+  }
+}
+
+/* Vertical Neon Handrail Energy Trails along Staircase Edges */
+.stairs-rail-glow {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.22;
+  background: linear-gradient(180deg, transparent 0%, #00f0ff 28%, #8b6eff 55%, #ff2bd6 82%, transparent 100%);
+  background-size: 100% 220%;
+  transition: opacity 0.25s ease, width 0.25s ease;
+}
+
+.stairs-rail-glow--left {
+  left: 0;
+  box-shadow: 0 0 24px rgba(0, 240, 255, 0.65);
+}
+
+.stairs-rail-glow--right {
+  right: 0;
+  box-shadow: 0 0 24px rgba(255, 43, 214, 0.65);
+}
+
+.stairs-scene--climbing .stairs-rail-glow {
+  opacity: 0.85;
+  width: 7px;
+  animation: stairsRailAscend 0.55s linear infinite;
+}
+
+@keyframes stairsRailAscend {
+  0% {
+    background-position: 0 0%;
+  }
+  100% {
+    background-position: 0 220%;
+  }
+}
+
+.stairs-particles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Top Navigation & Flight Switcher Bar */
+.stairs-topbar {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.stairs-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 15px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(8, 14, 34, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #eef3ff;
+  font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.stairs-nav-btn:hover {
+  background: rgba(0, 240, 255, 0.16);
+  border-color: rgba(0, 240, 255, 0.56);
+  transform: translateY(-1px);
+}
+
+.stairs-nav-btn--skip {
+  border-color: rgba(0, 240, 255, 0.5);
+  background: rgba(0, 240, 255, 0.14);
+  color: #e6fdff;
+}
+
+.stairs-nav-btn--skip:hover {
+  background: rgba(0, 240, 255, 0.24);
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.28);
+}
+
+/* Flight Tabs */
+.stairs-flight-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 14px;
+  background: rgba(8, 14, 34, 0.78);
+  border: 1px solid rgba(0, 240, 255, 0.28);
+  backdrop-filter: blur(14px);
+}
+
+.stairs-flight-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted, #a6b6d8);
+  font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.stairs-flight-tab:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.stairs-flight-tab--active {
+  color: #ffffff;
+  background: linear-gradient(125deg, rgba(0, 240, 255, 0.24), rgba(255, 43, 214, 0.22));
+  border-color: rgba(0, 240, 255, 0.52);
+  box-shadow: 0 0 16px rgba(0, 240, 255, 0.2);
+}
+
+.stairs-tab-count {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  font-family: var(--font-display, 'Orbitron', sans-serif);
+  font-size: 0.65rem;
+}
+
+/* Main 3D Perspective Staircase Stage */
+.stairs-stage {
+  position: relative;
+  z-index: 5;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 1vh, 12px);
+  padding: 6px 0;
+}
+
+.stairs-flight-heading {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.stairs-flight-kicker {
+  font-family: var(--font-display, 'Orbitron', sans-serif);
+  font-size: clamp(0.68rem, 0.95vw, 0.78rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cyan, #00f0ff);
+  text-shadow: 0 0 14px rgba(0, 240, 255, 0.55);
+}
+
+.stairs-flight-subtitle {
+  margin: 0;
+  font-family: var(--font-body, 'Inter', system-ui, sans-serif);
+  font-size: clamp(0.76rem, 1vw, 0.88rem);
+  color: rgba(226, 236, 255, 0.84);
+}
+
+/* Transient Holographic Landing-Turn Indicator Badge */
+.stairs-turn-badge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 7;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: linear-gradient(125deg, rgba(6, 16, 40, 0.92), rgba(24, 10, 48, 0.92));
+  border: 1px solid rgba(0, 240, 255, 0.75);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.6),
+    0 0 28px rgba(0, 240, 255, 0.45),
+    0 0 40px rgba(255, 43, 214, 0.28);
+  font-family: var(--font-display, 'Orbitron', sans-serif);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  color: #ffffff;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(-50%, -50%, 0) scale(0.88);
+  transition: opacity 0.12s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stairs-turn-badge--visible {
+  opacity: 1;
+  transform: translate3d(-50%, -50%, 0) scale(1);
+}
+
+.stairs-turn-badge-arrow {
+  font-size: 1.05rem;
+  color: var(--cyan, #00f0ff);
+  text-shadow: 0 0 12px var(--cyan, #00f0ff);
+}
+
+/* 3D Perspective Stack — bottom = step 1 (widest foreground), top = highest step (narrower) */
+.stairs-stack-perspective {
+  position: relative;
+  width: min(760px, 94vw);
+  flex: 1;
+  min-height: 0;
+  max-height: 62vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 920px;
+}
+
+.stairs-stack {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(4px, 0.68vh, 8px);
+  transform: rotateX(11deg);
+  transform-style: preserve-3d;
+  transition: opacity 0.14s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stairs-stack--switching {
+  opacity: 0;
+  transform: rotateX(16deg) translateY(16px) scale(0.96);
+}
+
+/* Fast 3D Camera-Turn Stack Transitions at Staircase Landing */
+.stairs-stack--turn-out-right {
+  opacity: 0;
+  transform: rotateX(12deg) rotateY(-20deg) translate3d(-52px, -8px, -24px) scale(0.95);
+}
+
+.stairs-stack--turn-in-right {
+  opacity: 0;
+  transform: rotateX(12deg) rotateY(18deg) translate3d(52px, 10px, -20px) scale(0.95);
+  transition: none;
+}
+
+.stairs-stack--turn-out-left {
+  opacity: 0;
+  transform: rotateX(12deg) rotateY(20deg) translate3d(52px, 8px, -24px) scale(0.95);
+}
+
+.stairs-stack--turn-in-left {
+  opacity: 0;
+  transform: rotateX(12deg) rotateY(-18deg) translate3d(-52px, -10px, -20px) scale(0.95);
+  transition: none;
+}
+
+.stair-step {
+  --step-width: 100%;
+  position: relative;
+  width: var(--step-width);
+  flex: 1 1 0;
+  max-height: 44px;
+  min-height: 28px;
+  padding: 0 clamp(14px, 2.2vw, 26px);
+  border-radius: 10px;
+  border: 1px solid rgba(0, 240, 255, 0.24);
+  background: linear-gradient(90deg, rgba(8, 15, 36, 0.78) 0%, rgba(12, 20, 48, 0.84) 50%, rgba(18, 12, 42, 0.78) 100%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  color: rgba(212, 224, 255, 0.64);
+  overflow: hidden;
+  transition:
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.22s ease,
+    color 0.2s ease;
+  will-change: transform;
+}
+
+.stairs-scene--climbing .stair-step {
+  transition:
+    transform 0.13s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.12s ease,
+    border-color 0.12s ease,
+    box-shadow 0.14s ease,
+    color 0.1s ease;
+}
+
+/* Neon top edge strip mimicking escada-2050.jpg cyan→magenta steps */
+.stair-step::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #00f0ff 0%, #8b6eff 52%, #ff2bd6 100%);
+  opacity: 0.28;
+  transition: opacity 0.2s ease, height 0.2s ease;
+}
+
+/* Gentle living ambient wave + blazing neon energy trail sweep on illumination */
+.stair-step::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(0, 240, 255, 0.14) 50%, transparent 100%);
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+
+.stairs-scene--idle-wave .stair-step::after {
+  animation: stairIdleRipple 3.8s ease-in-out infinite;
+  animation-delay: calc(var(--step-order, 0) * 0.16s);
+}
+
+.stair-step--surge::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 240, 255, 0.42) 32%,
+    rgba(255, 255, 255, 0.72) 50%,
+    rgba(255, 43, 214, 0.46) 68%,
+    transparent 100%
+  );
+  animation: stairNeonTrail 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes stairNeonTrail {
+  0% {
+    transform: translateX(-115%) skewX(-18deg);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateX(125%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+@keyframes stairIdleRipple {
+  0%, 40% {
+    transform: translateX(-120%);
+    opacity: 0;
+  }
+  65% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(120%);
+    opacity: 0;
+  }
+}
+
+.stair-step:hover {
+  border-color: rgba(0, 240, 255, 0.65);
+  color: #ffffff;
+  transform: translate3d(0, -1px, 10px) scale(1.015);
+}
+
+.stair-step-index {
+  font-family: var(--font-display, 'Orbitron', sans-serif);
+  font-size: clamp(0.62rem, 0.9vw, 0.74rem);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  opacity: 0.65;
+  min-width: 24px;
+  text-align: left;
+}
+
+.stair-step-word {
+  flex: 1;
+  text-align: center;
+  font-family: var(--font-display, 'Orbitron', sans-serif);
+  font-size: clamp(0.76rem, 1.55vh, 1.12rem);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.stair-step-status {
+  min-width: 24px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.stair-step-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(166, 182, 216, 0.35);
+  transition: all 0.2s ease;
+}
+
+/* Lit / Climbed Step with crisp Neon Energy Edge Glow */
+.stair-step--lit {
+  color: #eef8ff;
+  border-color: rgba(0, 240, 255, 0.58);
+  background: linear-gradient(90deg, rgba(0, 155, 205, 0.38) 0%, rgba(52, 32, 118, 0.58) 52%, rgba(188, 28, 162, 0.36) 100%);
+  box-shadow:
+    0 4px 18px rgba(0, 0, 0, 0.42),
+    0 0 20px rgba(0, 240, 255, 0.24),
+    inset 3px 0 12px rgba(0, 240, 255, 0.34),
+    inset -3px 0 12px rgba(255, 43, 214, 0.32);
+}
+
+.stair-step--lit::before {
+  opacity: 0.92;
+  box-shadow: 0 0 10px rgba(0, 240, 255, 0.7);
+}
+
+.stair-step--lit .stair-step-index {
+  color: var(--cyan, #00f0ff);
+  opacity: 0.98;
+}
+
+.stair-step--lit .stair-step-dot {
+  background: var(--cyan, #00f0ff);
+  box-shadow: 0 0 10px var(--cyan, #00f0ff);
+}
+
+/* Active Focused Step */
+.stair-step--active {
+  color: #ffffff;
+  border-color: #00f0ff;
+  background: linear-gradient(90deg, rgba(0, 216, 255, 0.52) 0%, rgba(122, 74, 255, 0.72) 50%, rgba(255, 43, 214, 0.54) 100%);
+  transform: translate3d(0, -3px, 28px) scale(1.044);
+  z-index: 3;
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.58),
+    0 0 32px rgba(0, 240, 255, 0.68),
+    0 0 48px rgba(255, 43, 214, 0.42),
+    inset 0 0 20px rgba(255, 255, 255, 0.26);
+}
+
+.stair-step--active::before {
+  height: 3px;
+  opacity: 1;
+  box-shadow: 0 0 14px #00f0ff, 0 0 22px #ff2bd6;
+}
+
+.stair-step--active .stair-step-word {
+  text-shadow:
+    0 0 14px rgba(255, 255, 255, 0.98),
+    0 0 30px rgba(0, 240, 255, 0.9);
+}
+
+.stair-step--active .stair-step-dot {
+  width: 9px;
+  height: 9px;
+  background: #ffffff;
+  box-shadow: 0 0 12px #00f0ff, 0 0 20px #ff2bd6;
+}
+
+/* Summit Portal Banner (appears when reaching top of 2º Lance) */
+.stairs-summit {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: radial-gradient(circle at 50% 45%, rgba(0, 240, 255, 0.2), rgba(5, 8, 24, 0.84) 70%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.94);
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stairs-scene--summit .stairs-summit {
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1);
+}
+
+.stairs-summit-card {
+  position: relative;
+  width: min(650px, 94vw);
+  padding: clamp(24px, 3.2vw, 38px);
+  border-radius: 26px;
+  text-align: center;
+  background: linear-gradient(145deg, rgba(8, 16, 40, 0.94), rgba(20, 10, 44, 0.92));
+  border: 1px solid rgba(0, 240, 255, 0.68);
+  box-shadow:
+    0 28px 72px rgba(0, 0, 0, 0.7),
+    0 0 64px rgba(0, 240, 255, 0.3),
+    0 0 96px rgba(255, 43, 214, 0.24);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.stairs-summit-dismiss {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(232, 240, 255, 0.82);
+  font-size: 0.85rem;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.stairs-summit-dismiss:hover {
+  background: rgba(0, 240, 255, 0.16);
+  border-color: rgba(0, 240, 255, 0.55);
+  color: #ffffff;
+}
+
+.stairs-summit-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(0, 240, 255, 0.15);
+  border: 1px solid rgba(0, 240, 255, 0.48);
+  font-family: var(--font-display, 'Orbitron', sans-serif);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--cyan, #00f0ff);
+  text-transform: uppercase;
+}
+
+.stairs-summit-title {
+  margin: 0;
+  font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+  font-size: clamp(1.55rem, 3vw, 2.35rem);
+  font-weight: 700;
+  line-height: 1.15;
+  background: linear-gradient(95deg, #ffffff 0%, #00f0ff 48%, #ff2bd6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.stairs-summit-desc {
+  margin: 0;
+  max-width: 48ch;
+  font-family: var(--font-body, 'Inter', system-ui, sans-serif);
+  font-size: clamp(0.92rem, 1.2vw, 1.04rem);
+  line-height: 1.5;
+  color: #dce6ff;
+}
+
+/* 2-Second Auto-Enter Progress Strip (Ring + Bar + "Ficar na Escada") */
+.stairs-summit-auto {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 16px;
+  background: rgba(0, 240, 255, 0.08);
+  border: 1px solid rgba(0, 240, 255, 0.36);
+  box-shadow: inset 0 0 18px rgba(0, 240, 255, 0.08);
+}
+
+.stairs-summit-auto[hidden] {
+  display: none;
+}
+
+.stairs-summit-auto-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.stairs-auto-ring-wrap {
+  position: relative;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+}
+
+.stairs-auto-ring {
+  width: 38px;
+  height: 38px;
+  transform: rotate(-90deg);
+}
+
+.stairs-auto-ring-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.14);
+  stroke-width: 3;
+}
+
+.stairs-auto-ring-fill {
+  fill: none;
+  stroke: #00f0ff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px rgba(0, 240, 255, 0.85));
+}
+
+.stairs-auto-ring-sec {
+  position: absolute;
+  font-family: var(--font-display, 'Orbitron', sans-serif);
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.stairs-summit-auto-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.stairs-summit-auto-label {
+  font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #eaf8ff;
+  text-align: left;
+}
+
+.stairs-summit-auto-bar {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.stairs-summit-auto-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #00f0ff 0%, #8b6eff 55%, #ff2bd6 100%);
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.8);
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+.stairs-stay-btn {
+  flex: 0 0 auto;
+  padding: 8px 14px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(8, 14, 34, 0.72);
+  color: #eef4ff;
+  font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.18s ease;
+}
+
+.stairs-stay-btn:hover {
+  background: rgba(255, 43, 214, 0.2);
+  border-color: rgba(255, 43, 214, 0.65);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.stairs-summit-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.stairs-portal-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 26px;
+  border-radius: 16px;
+  border: 1px solid rgba(0, 240, 255, 0.82);
+  background: linear-gradient(125deg, #00d4ff 0%, #6650ff 54%, #ff2bd6 100%);
+  color: #ffffff;
+  font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+  font-size: clamp(0.96rem, 1.2vw, 1.08rem);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 12px 34px rgba(0, 212, 255, 0.42), 0 0 36px rgba(255, 43, 214, 0.34);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.stairs-portal-cta:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 16px 42px rgba(0, 240, 255, 0.56), 0 0 44px rgba(255, 43, 214, 0.46);
+}
+
+/* Bottom Interactive Climb Control Dock */
+.stairs-dock {
+  position: relative;
+  z-index: 6;
+  width: min(980px, 100%);
+  margin: 0 auto;
+  padding: 10px 16px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(8, 14, 34, 0.84), rgba(16, 12, 40, 0.82));
+  border: 1px solid rgba(0, 240, 255, 0.32);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.48);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.stairs-auto-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 240, 255, 0.72);
+  background: linear-gradient(125deg, rgba(0, 200, 255, 0.9), rgba(110, 68, 255, 0.92), rgba(255, 43, 214, 0.88));
+  color: #ffffff;
+  font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 22px rgba(0, 212, 255, 0.32);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stairs-auto-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 28px rgba(0, 240, 255, 0.46);
+}
+
+.stairs-auto-btn--playing {
+  background: linear-gradient(125deg, rgba(255, 43, 214, 0.86), rgba(139, 110, 255, 0.9));
+  border-color: rgba(255, 43, 214, 0.85);
+}
+
+.stairs-manual-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  justify-content: center;
+  min-width: 240px;
+}
+
+.stairs-step-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 13px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.07);
+  color: #eef3ff;
+  font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.stairs-step-btn:hover:not(:disabled) {
+  background: rgba(0, 240, 255, 0.16);
+  border-color: rgba(0, 240, 255, 0.55);
+}
+
+.stairs-step-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.stairs-readout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 158px;
+}
+
+.stairs-readout-text {
+  font-family: var(--font-display, 'Orbitron', sans-serif);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.stairs-readout-bar {
+  width: 140px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.stairs-readout-fill {
+  height: 100%;
+  width: calc(var(--climb-progress) * 100%);
+  border-radius: 999px;
+  background: linear-gradient(90deg, #00f0ff, #ff2bd6);
+  transition: width 0.16s ease;
+}
+
+.stairs-hint {
+  font-family: var(--font-body, 'Inter', system-ui, sans-serif);
+  font-size: 0.75rem;
+  color: var(--text-muted, #a6b6d8);
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   SHARED ANIMATIONS
+   ========================================================================== */
+
+@keyframes pulseSoft {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.84);
+  }
+}
+
+@keyframes fadeSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==========================================================================
+   RESPONSIVE — TABLET & MOBILE
+   ========================================================================== */
+
+@media (max-width: 960px) {
+  .facade-scene {
+    justify-content: center;
+    align-items: flex-end;
+    padding: calc(var(--hud-height, 64px) + 12px) 16px 20px;
+  }
+
+  .facade-vignette {
+    background:
+      linear-gradient(
+        180deg,
+        rgba(6, 9, 22, 0.42) 0%,
+        rgba(6, 9, 22, 0.1) 28%,
+        rgba(6, 9, 22, 0.62) 60%,
+        rgba(6, 9, 22, 0.88) 100%
+      );
+  }
+
+  .facade-marquee {
+    width: min(520px, 100%);
+    min-width: 0;
+    padding: 20px;
+    gap: 13px;
+  }
+
+  .stairs-hint {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .facade-origin-chip {
+    top: calc(var(--hud-height, 58px) + 10px);
+    left: 12px;
+    font-size: 0.62rem;
+    padding: 5px 10px;
+  }
+
+  .facade-marquee {
+    padding: 16px;
+    border-radius: 20px;
+    gap: 11px;
+  }
+
+  .facade-title {
+    font-size: 1.35rem;
+  }
+
+  .facade-meta {
+    padding: 10px 12px;
+    gap: 7px;
+  }
+
+  .facade-meta-item {
+    font-size: 0.8rem;
+  }
+
+  .facade-hero-cta {
+    padding: 12px 14px;
+    font-size: 0.9rem;
+    gap: 10px;
+  }
+
+  .facade-hero-cta-icon {
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+  }
+
+  /* Time travel mobile adjustments */
+  .tt-calendar {
+    padding: 16px 14px;
+    border-radius: 20px;
+  }
+
+  .tt-digit {
+    height: 70px;
+    font-size: 2.15rem;
+    border-radius: 11px;
+  }
+
+  .tt-milestone {
+    font-size: 0.82rem;
+    padding: 8px 14px;
+  }
+
+  .tt-arrival-bar {
+    padding: 13px 14px;
+    border-radius: 18px;
+    gap: 10px;
+  }
+
+  .tt-arrival-actions {
+    width: 100%;
+  }
+
+  .tt-cta-primary {
+    width: 100%;
+    justify-content: center;
+    padding: 11px 14px;
+    font-size: 0.88rem;
+  }
+
+  .tt-cta-secondary {
+    flex: 1;
+    justify-content: center;
+    padding: 9px 10px;
+    font-size: 0.78rem;
+  }
+
+  /* Staircase mobile adjustments */
+  .stairs-scene {
+    padding: calc(var(--hud-height, 58px) + 6px) 10px 10px;
+  }
+
+  .stairs-topbar {
+    gap: 6px;
+  }
+
+  .stairs-nav-btn {
+    padding: 7px 10px;
+    font-size: 0.74rem;
+  }
+
+  .stairs-flight-tabs {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .stairs-flight-tab {
+    flex: 1;
+    justify-content: center;
+    padding: 6px 8px;
+    font-size: 0.74rem;
+  }
+
+  .stairs-flight-subtitle {
+    display: none;
+  }
+
+  .stairs-stack-perspective {
+    max-height: 55vh;
+    width: 100%;
+  }
+
+  .stairs-stack {
+    transform: rotateX(6deg);
+    gap: 3px;
+  }
+
+  .stair-step {
+    min-height: 24px;
+    padding: 0 10px;
+    border-radius: 8px;
+  }
+
+  .stair-step-word {
+    font-size: 0.74rem;
+    letter-spacing: 0.08em;
+  }
+
+  .stairs-dock {
+    padding: 9px 10px;
+    gap: 8px;
+    border-radius: 14px;
+  }
+
+  .stairs-auto-btn {
+    width: 100%;
+    justify-content: center;
+    padding: 9px 12px;
+    font-size: 0.82rem;
+  }
+
+  .stairs-manual-group {
+    width: 100%;
+    min-width: 0;
+    justify-content: space-between;
+  }
+
+  .stairs-step-btn {
+    padding: 7px 10px;
+    font-size: 0.74rem;
+  }
+
+  .stairs-readout {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .stairs-readout-bar {
+    width: 100%;
+    max-width: 120px;
+  }
+
+  .stairs-turn-badge {
+    font-size: 0.62rem;
+    padding: 7px 13px;
+    max-width: calc(100% - 20px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .stairs-summit-card {
+    padding: 22px 16px 20px;
+    border-radius: 20px;
+    gap: 12px;
+  }
+
+  .stairs-summit-auto-row {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .stairs-summit-auto-copy {
+    flex: 1 1 160px;
+  }
+
+  .stairs-stay-btn {
+    width: 100%;
+    padding: 9px 12px;
+  }
+
+  .stairs-portal-cta {
+    width: 100%;
+    justify-content: center;
+    padding: 13px 18px;
+    font-size: 0.92rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .facade-photo,
+  .facade-hero-cta::after,
+  .tt-holo-ring,
+  .tt-holo-ring--outer,
+  .stairs-scene--idle-wave .stair-step::after,
+  .stairs-scene--turning-right .stairs-bg-camera,
+  .stairs-scene--turning-left .stairs-bg-camera,
+  .stairs-scene--turning-right .stairs-turn-sweep,
+  .stairs-scene--turning-left .stairs-turn-sweep,
+  .stairs-scene--climbing .stairs-rail-glow,
+  .stair-step--surge::after {
+    animation: none !important;
+  }
+
+  .stairs-bg-camera {
+    transform: none !important;
+  }
+}

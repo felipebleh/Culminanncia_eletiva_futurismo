@@ -1,0 +1,799 @@
+/* ==========================================================================
+   Culminância Futurismo 2050 — Core Design System, Stage & Global HUD
+   EE Profª. Ana Franco da Rocha Brando — Jaú
+   ========================================================================== */
+
+:root {
+  --bg-deep: #060916;
+  --bg-panel: rgba(10, 16, 36, 0.78);
+  --bg-panel-strong: rgba(8, 13, 30, 0.9);
+  --cyan: #00f0ff;
+  --magenta: #ff2bd6;
+  --violet: #8b6eff;
+  --gold: #ffb703;
+  --text-main: #f4f7ff;
+  --text-muted: #a6b6d8;
+  --border-neon: rgba(0, 240, 255, 0.28);
+
+  --font-display: 'Orbitron', sans-serif;
+  --font-heading: 'Space Grotesk', sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --hud-height: 68px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+
+  --shadow-neon-cyan: 0 0 24px rgba(0, 240, 255, 0.32);
+  --shadow-neon-magenta: 0 0 24px rgba(255, 43, 214, 0.32);
+  --shadow-panel: 0 18px 48px rgba(2, 5, 16, 0.58);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --z-stage: 1;
+  --z-scene-active: 2;
+  --z-hud: 100;
+  --z-drawer: 220;
+  --z-room: 320;
+  --z-modal: 450;
+}
+
+/* Reset & Base
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: var(--bg-deep);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+
+img,
+svg {
+  display: block;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Accessible Focus Rings */
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px rgba(0, 240, 255, 0.18);
+}
+
+/* Subtle Futuristic Scrollbars for Inner Containers */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 240, 255, 0.35) rgba(6, 9, 22, 0.5);
+}
+
+*::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+*::-webkit-scrollbar-track {
+  background: rgba(6, 9, 22, 0.45);
+}
+
+*::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(0, 240, 255, 0.55), rgba(139, 110, 255, 0.55));
+  border-radius: var(--radius-pill);
+}
+
+/* Full-Viewport Stage & Scene Router Transitions
+   ========================================================================== */
+.stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 20%, #10193a 0%, var(--bg-deep) 72%);
+  z-index: var(--z-stage);
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: scale(1.022);
+  transition:
+    opacity 0.62s var(--ease-out-expo),
+    transform 0.72s var(--ease-out-expo),
+    visibility 0s linear 0.62s;
+  will-change: opacity, transform;
+  overflow: hidden;
+}
+
+.scene--active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: scale(1);
+  z-index: var(--z-scene-active);
+  transition:
+    opacity 0.62s var(--ease-out-expo),
+    transform 0.72s var(--ease-out-expo),
+    visibility 0s linear 0s;
+}
+
+/* Layering Defaults for Sibling Overlays */
+#map-drawer {
+  z-index: var(--z-drawer);
+}
+
+#room-overlay {
+  z-index: var(--z-room);
+}
+
+/* Global HUD
+   ========================================================================== */
+.hud {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--hud-height);
+  padding: 12px clamp(14px, 2.4vw, 28px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  z-index: var(--z-hud);
+  pointer-events: none;
+  transition: background 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease, opacity 0.35s ease;
+}
+
+.hud > * {
+  pointer-events: auto;
+}
+
+/* Subtle HUD on Act 1 (Real Sunny School Facade) so the photo shines */
+.hud--facade {
+  background: linear-gradient(180deg, rgba(6, 12, 26, 0.56) 0%, rgba(6, 12, 26, 0.16) 65%, rgba(6, 12, 26, 0) 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Rich Neon Cyber HUD in 2050 Acts */
+.hud--2050 {
+  background: linear-gradient(180deg, rgba(6, 10, 24, 0.88) 0%, rgba(8, 14, 34, 0.68) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border-neon);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.42), 0 1px 0 rgba(0, 240, 255, 0.16);
+}
+
+.hud--hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hud--hidden > * {
+  pointer-events: none;
+}
+
+.hud__left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hud__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  background: rgba(8, 14, 32, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  color: var(--text-main);
+  white-space: nowrap;
+  transition: transform 0.22s var(--ease-out-expo), border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.hud--2050 .hud__brand {
+  background: rgba(10, 18, 42, 0.74);
+  border-color: rgba(0, 240, 255, 0.34);
+}
+
+.hud__brand:hover {
+  transform: translateY(-1px);
+  border-color: var(--cyan);
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.28);
+}
+
+.hud__brand-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 10px var(--cyan), 0 0 18px rgba(0, 240, 255, 0.6);
+  flex-shrink: 0;
+  animation: hudPulse 2.4s ease-in-out infinite;
+}
+
+.hud__brand-sep {
+  color: var(--text-muted);
+  margin: 0 2px;
+}
+
+.hud__brand-year {
+  background: linear-gradient(90deg, var(--cyan), var(--magenta));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hud__breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(7, 13, 30, 0.54);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-family: var(--font-heading);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #dbe8ff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 280px;
+}
+
+.hud--2050 .hud__breadcrumb {
+  background: rgba(0, 240, 255, 0.08);
+  border-color: rgba(0, 240, 255, 0.28);
+  color: var(--cyan);
+  text-shadow: 0 0 12px rgba(0, 240, 255, 0.35);
+}
+
+.hud__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.hud__pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  background: rgba(8, 14, 34, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-family: var(--font-heading);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  transition: transform 0.22s var(--ease-out-expo), border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.hud--2050 .hud__pill {
+  background: rgba(12, 20, 46, 0.78);
+  border-color: rgba(0, 240, 255, 0.3);
+}
+
+.hud__pill:hover {
+  transform: translateY(-1px);
+  border-color: var(--cyan);
+  background: rgba(12, 24, 54, 0.88);
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.24);
+}
+
+.hud__icon {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+/* Passport Progress Pill */
+.hud__passport {
+  --passport-progress: 0%;
+  padding-bottom: 5px;
+}
+
+.hud__passport .hud__icon {
+  color: var(--gold);
+}
+
+.hud__passport-text {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+}
+
+#passport-count {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--cyan);
+}
+
+.hud__passport-bar {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 4px;
+  height: 2.5px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.hud__passport-fill {
+  display: block;
+  width: var(--passport-progress);
+  height: 100%;
+  background: linear-gradient(90deg, var(--cyan), var(--magenta));
+  transition: width 0.55s var(--ease-out-expo);
+}
+
+.hud__passport.is-complete {
+  border-color: rgba(255, 183, 3, 0.65);
+  box-shadow: 0 0 20px rgba(255, 183, 3, 0.28);
+}
+
+.hud__passport.is-complete #passport-count {
+  color: var(--gold);
+}
+
+.hud__map-btn .hud__icon {
+  color: var(--cyan);
+}
+
+.hud__map-btn[aria-expanded='true'] {
+  border-color: var(--magenta);
+  box-shadow: 0 0 18px rgba(255, 43, 214, 0.3);
+}
+
+/* Audio Toggle Button */
+.hud__icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(8, 14, 34, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--cyan);
+  transition: transform 0.22s var(--ease-out-expo), border-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
+}
+
+.hud--2050 .hud__icon-btn {
+  background: rgba(12, 20, 46, 0.78);
+  border-color: rgba(0, 240, 255, 0.3);
+}
+
+.hud__icon-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--cyan);
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.26);
+}
+
+.hud__icon--sound-off {
+  display: none;
+}
+
+.hud__icon-btn.is-muted {
+  color: var(--text-muted);
+  border-color: rgba(166, 182, 216, 0.25);
+}
+
+.hud__icon-btn.is-muted .hud__icon--sound-on {
+  display: none;
+}
+
+.hud__icon-btn.is-muted .hud__icon--sound-off {
+  display: block;
+}
+
+/* Reusable Design System Components
+   ========================================================================== */
+.glass-card {
+  background: var(--bg-panel);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-neon);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-panel), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.btn-neon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 26px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-heading);
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #040814;
+  background: linear-gradient(120deg, var(--cyan) 0%, #57d8ff 48%, #ff5de0 100%);
+  background-size: 160% 160%;
+  background-position: 0% 50%;
+  box-shadow:
+    0 10px 28px rgba(0, 240, 255, 0.28),
+    0 0 22px rgba(255, 43, 214, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  overflow: hidden;
+  transition:
+    transform 0.25s var(--ease-out-expo),
+    box-shadow 0.25s ease,
+    background-position 0.45s ease;
+}
+
+.btn-neon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.42) 50%, transparent 75%);
+  transform: translateX(-120%);
+  transition: transform 0.65s var(--ease-out-expo);
+  pointer-events: none;
+}
+
+.btn-neon:hover {
+  transform: translateY(-2px) scale(1.015);
+  background-position: 100% 50%;
+  box-shadow:
+    0 14px 36px rgba(0, 240, 255, 0.4),
+    0 0 30px rgba(255, 43, 214, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.68);
+}
+
+.btn-neon:hover::after {
+  transform: translateX(120%);
+}
+
+.btn-neon:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-heading);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-main);
+  background: rgba(12, 20, 46, 0.64);
+  border: 1px solid rgba(0, 240, 255, 0.32);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition:
+    transform 0.22s var(--ease-out-expo),
+    border-color 0.25s ease,
+    background 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.btn-ghost:hover {
+  transform: translateY(-1px);
+  border-color: var(--cyan);
+  background: rgba(0, 240, 255, 0.12);
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.22);
+}
+
+.btn-ghost:active {
+  transform: translateY(0);
+}
+
+/* Passport Completion Celebration Modal
+   ========================================================================== */
+.celebration-modal {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: var(--z-modal);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.4s var(--ease-out-expo), visibility 0s linear 0.4s;
+}
+
+.celebration-modal.is-open,
+.celebration-modal[aria-hidden='false'] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.4s var(--ease-out-expo), visibility 0s linear 0s;
+}
+
+.celebration-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 7, 18, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.celebration-modal__card {
+  position: relative;
+  width: min(560px, 100%);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  padding: clamp(26px, 4vw, 40px);
+  text-align: center;
+  border-color: rgba(0, 240, 255, 0.45);
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.68),
+    0 0 42px rgba(0, 240, 255, 0.2),
+    0 0 64px rgba(255, 43, 214, 0.16);
+  transform: translateY(18px) scale(0.95);
+  transition: transform 0.5s var(--ease-out-expo);
+}
+
+.celebration-modal.is-open .celebration-modal__card,
+.celebration-modal[aria-hidden='false'] .celebration-modal__card {
+  transform: translateY(0) scale(1);
+}
+
+.celebration-modal__glow {
+  position: absolute;
+  inset: -40% -20% auto;
+  height: 240px;
+  background: radial-gradient(circle, rgba(0, 240, 255, 0.26) 0%, rgba(255, 43, 214, 0.18) 45%, transparent 72%);
+  pointer-events: none;
+}
+
+.celebration-modal__emblem {
+  position: relative;
+  width: 86px;
+  height: 86px;
+  margin: 0 auto 18px;
+  display: grid;
+  place-items: center;
+  color: var(--gold);
+}
+
+.celebration-modal__emblem svg {
+  width: 48px;
+  height: 48px;
+  filter: drop-shadow(0 0 14px rgba(255, 183, 3, 0.65));
+}
+
+.celebration-modal__ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  padding: 2px;
+  background: conic-gradient(from 0deg, var(--cyan), var(--magenta), var(--gold), var(--violet), var(--cyan));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: spinSlow 7s linear infinite;
+}
+
+.celebration-modal__badge {
+  display: inline-block;
+  padding: 5px 14px;
+  margin-bottom: 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 183, 3, 0.14);
+  border: 1px solid rgba(255, 183, 3, 0.48);
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+}
+
+.celebration-modal__title {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 3vw, 1.85rem);
+  font-weight: 900;
+  line-height: 1.2;
+  background: linear-gradient(95deg, #ffffff 10%, var(--cyan) 55%, #ff82ea 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.celebration-modal__desc {
+  margin: 0 auto 22px;
+  max-width: 46ch;
+  font-size: 0.96rem;
+  color: var(--text-muted);
+}
+
+.celebration-modal__desc strong {
+  color: var(--text-main);
+}
+
+.celebration-modal__credits {
+  padding: 16px 18px;
+  margin-bottom: 24px;
+  border-radius: var(--radius-md);
+  background: rgba(6, 11, 28, 0.66);
+  border: 1px solid rgba(139, 110, 255, 0.28);
+}
+
+.celebration-modal__school {
+  margin: 0 0 4px;
+  font-family: var(--font-heading);
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.celebration-modal__teachers {
+  margin: 0 0 6px;
+  font-size: 0.86rem;
+  color: var(--cyan);
+}
+
+.celebration-modal__motto {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.celebration-modal__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* Keyframes
+   ========================================================================== */
+@keyframes hudPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.84);
+  }
+}
+
+@keyframes spinSlow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Responsive Breakpoints
+   ========================================================================== */
+@media (max-width: 900px) {
+  .hud__breadcrumb {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --hud-height: 60px;
+  }
+
+  .hud {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .hud__brand {
+    padding: 7px 11px;
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    gap: 7px;
+  }
+
+  .hud__pill {
+    height: 36px;
+    padding: 0 11px;
+    font-size: 0.76rem;
+    gap: 6px;
+  }
+
+  .hud__passport-word,
+  .hud__btn-label {
+    display: none;
+  }
+
+  .hud__icon-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .celebration-modal__actions {
+    flex-direction: column;
+  }
+
+  .celebration-modal__actions > button {
+    width: 100%;
+  }
+}
+
+/* Reduced Motion
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .scene,
+  .scene--active,
+  .btn-neon,
+  .btn-ghost,
+  .celebration-modal,
+  .celebration-modal__card {
+    transition-duration: 0.01ms !important;
+  }
+
+  .hud__brand-dot,
+  .celebration-modal__ring {
+    animation: none !important;
+  }
+}

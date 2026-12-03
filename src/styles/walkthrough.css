@@ -1,0 +1,1194 @@
+/* ==========================================================================
+   Culminância Futurismo 2050 — Google Street View First-Person Walkthrough
+   EE Profª. Ana Franco da Rocha Brando — Jaú
+   ========================================================================== */
+
+.wt-scene {
+  --look-x: 0px;
+  --look-y: 0px;
+  --look-rx: 0deg;
+  --look-ry: 0deg;
+  --pin-x: 0px;
+  --pin-y: 0px;
+
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #040814;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  cursor: grab;
+}
+
+.wt-scene.is-dragging {
+  cursor: grabbing;
+}
+
+/* ==========================================================================
+   3D Camera Rig & First-Person Backdrop Layers
+   ========================================================================== */
+.wt-camera-rig {
+  position: absolute;
+  inset: 0;
+  perspective: 1200px;
+  overflow: hidden;
+  background: #040814;
+}
+
+.wt-viewport {
+  position: absolute;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  transform-style: preserve-3d;
+  transform:
+    translate3d(var(--look-x), var(--look-y), 0)
+    rotateY(var(--look-ry))
+    rotateX(var(--look-rx));
+  will-change: transform;
+}
+
+/* Twin-stride first-person walking head-bob */
+.wt-camera-rig.is-stepping {
+  animation: wtHeadBob 0.72s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@keyframes wtHeadBob {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  20% {
+    transform: translate3d(-3px, 7px, 0) scale(1.015);
+  }
+  42% {
+    transform: translate3d(1px, -3px, 0) scale(1.022);
+  }
+  68% {
+    transform: translate3d(3px, 6px, 0) scale(1.014);
+  }
+  86% {
+    transform: translate3d(-1px, -1.5px, 0) scale(1.004);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.wt-backdrop-stack {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.wt-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity, filter;
+  transition:
+    transform 0.92s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.68s ease,
+    filter 0.65s ease;
+}
+
+.wt-layer__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+/* Layer A: Entrada Passarela (Parada 1 & Parada 2) */
+.wt-layer--walkway {
+  transform-origin: 50% 52%;
+  transform: scale(1.04) translate3d(0, 0, 0);
+}
+
+.wt-scene[data-wp='0'] .wt-layer--walkway {
+  opacity: 1;
+  transform: scale(1.04) translate3d(0, 0, 0);
+  filter: brightness(1) saturate(1.06);
+}
+
+/* Parada 2: optically dollied ~1.34x forward down the glowing walkway */
+.wt-scene[data-wp='1'] .wt-layer--walkway {
+  opacity: 1;
+  transform: scale(1.36) translate3d(0%, -2.2%, 0);
+  filter: brightness(1.03) saturate(1.08);
+}
+
+/* Left-turn optical pan-out from Parada 2 -> Parada 3 */
+.wt-scene[data-wp='2'] .wt-layer--walkway {
+  opacity: 0;
+  transform: scale(1.52) translate3d(18%, -1%, 0) rotateY(15deg);
+  filter: brightness(0.72) blur(4px);
+}
+
+/* Layer B: Pátio Coberto (Parada 3) */
+.wt-layer--patio {
+  transform-origin: 34.5% 53%;
+  transform: scale(1.16) translate3d(-16%, 0, 0) rotateY(-14deg);
+  filter: brightness(0.75) blur(3px);
+}
+
+.wt-scene[data-wp='2'] .wt-layer--patio {
+  opacity: 1;
+  transform: scale(1.04) translate3d(0, 0, 0) rotateY(0deg);
+  filter: brightness(1.02) saturate(1.06) blur(0px);
+}
+
+/* Forward optical zoom right into the cyan/magenta staircase archway */
+.wt-scene.is-entering-stairs .wt-layer--patio {
+  transition:
+    transform 0.78s cubic-bezier(0.32, 0.08, 0.24, 1),
+    filter 0.75s ease;
+  transform-origin: 34.5% 53%;
+  transform: scale(1.88) translate3d(2%, 1%, 0);
+  filter: brightness(1.26) saturate(1.2) blur(1.5px);
+}
+
+/* Ambient Cyberpunk Vignette, Motion Blur Ring & Particles */
+.wt-atmosphere {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 48%, transparent 46%, rgba(4, 8, 22, 0.56) 100%),
+    linear-gradient(180deg, rgba(4, 8, 22, 0.62) 0%, transparent 18%, transparent 72%, rgba(4, 8, 22, 0.84) 100%);
+  z-index: 2;
+}
+
+.wt-motion-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 50%, transparent 35%, rgba(0, 240, 255, 0.16) 76%, rgba(4, 8, 24, 0.78) 100%);
+  transition: opacity 0.28s ease;
+}
+
+.wt-scene.is-transitioning .wt-motion-vignette {
+  opacity: 1;
+}
+
+.wt-portal-flare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+  opacity: 0;
+  background: radial-gradient(circle at 34.5% 53%, rgba(255, 255, 255, 0.92) 0%, rgba(0, 240, 255, 0.52) 26%, rgba(255, 43, 214, 0.26) 54%, transparent 75%);
+  transition: opacity 0.55s ease;
+}
+
+.wt-scene.is-entering-stairs .wt-portal-flare {
+  opacity: 0.82;
+}
+
+.wt-particles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* ==========================================================================
+   Spatial Waypoint Overlay Layers (Anchored to 3D Camera Parallax)
+   ========================================================================== */
+.wt-spatial-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  transform: translate3d(var(--pin-x), var(--pin-y), 0);
+  will-change: transform;
+}
+
+.wt-wp-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: scale(0.96);
+  transition:
+    opacity 0.28s var(--ease-out-expo),
+    transform 0.36s var(--ease-out-expo),
+    visibility 0s linear 0.28s;
+}
+
+.wt-wp-layer:not(.is-active),
+.wt-wp-layer:not(.is-active) * {
+  pointer-events: none !important;
+}
+
+.wt-wp-layer.is-active {
+  z-index: 10;
+  opacity: 1;
+  visibility: visible;
+  transform: scale(1);
+  transition:
+    opacity 0.42s var(--ease-out-expo) 0.04s,
+    transform 0.52s var(--ease-out-expo) 0.04s,
+    visibility 0s linear 0s;
+}
+
+.wt-wp-layer.is-active button,
+.wt-wp-layer.is-active .wt-pin--clickable {
+  pointer-events: auto;
+}
+
+.wt-scene.is-entering-stairs .wt-wp-layer {
+  opacity: 0 !important;
+  transition: opacity 0.28s ease !important;
+}
+
+/* ==========================================================================
+   Holographic Spatial Pins (Bloco Azul, Bloco Verde, Pátio Convivência)
+   ========================================================================== */
+.wt-holo-pin {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.55));
+}
+
+.wt-holo-pin--blue {
+  left: 17%;
+  top: 34%;
+  --pin-accent: #00f0ff;
+  --pin-glow: rgba(0, 240, 255, 0.35);
+  transform: translate(-50%, -50%) perspective(700px) rotateY(14deg);
+}
+
+.wt-holo-pin--green {
+  left: 83%;
+  top: 34%;
+  --pin-accent: #22f59d;
+  --pin-glow: rgba(34, 245, 157, 0.35);
+  transform: translate(-50%, -50%) perspective(700px) rotateY(-14deg);
+}
+
+.wt-holo-pin--courtyard {
+  left: 79%;
+  top: 52%;
+  --pin-accent: #ffb703;
+  --pin-glow: rgba(255, 183, 3, 0.32);
+  transform: translate(-50%, -50%) perspective(700px) rotateY(-10deg);
+}
+
+.wt-holo-pin__card {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: rgba(6, 12, 30, 0.74);
+  border: 1px solid color-mix(in srgb, var(--pin-accent) 55%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 0 22px var(--pin-glow), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  animation: wtFloatPin 3.6s ease-in-out infinite;
+}
+
+.wt-holo-pin--green .wt-holo-pin__card {
+  animation-delay: -1.4s;
+}
+
+.wt-holo-pin__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--pin-accent);
+  box-shadow: 0 0 12px var(--pin-accent);
+  flex-shrink: 0;
+}
+
+.wt-holo-pin__text {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  color: #f4f9ff;
+  white-space: nowrap;
+  text-shadow: 0 0 10px var(--pin-glow);
+}
+
+.wt-holo-pin__stem {
+  width: 1.5px;
+  height: 30px;
+  background: linear-gradient(180deg, var(--pin-accent), transparent);
+  opacity: 0.8;
+}
+
+.wt-holo-pin__anchor {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid var(--pin-accent);
+  box-shadow: 0 0 12px var(--pin-accent);
+  transform: scaleY(0.5);
+}
+
+@keyframes wtFloatPin {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+/* ==========================================================================
+   Parada 2: Iconic Vertical Holographic Pillar Sign
+   ========================================================================== */
+.wt-pillar-sign {
+  position: absolute;
+  left: 22%;
+  top: 40%;
+  transform: translate(-50%, -50%) perspective(820px) rotateY(16deg);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 18px 13px 14px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(6, 14, 38, 0.88), rgba(14, 24, 58, 0.78));
+  border: 1.5px solid rgba(0, 240, 255, 0.65);
+  box-shadow:
+    0 16px 38px rgba(0, 0, 0, 0.58),
+    0 0 28px rgba(0, 240, 255, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--text-main);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.3s var(--ease-out-expo), box-shadow 0.3s ease, border-color 0.3s ease;
+  animation: wtPillarGlow 3.2s ease-in-out infinite;
+}
+
+.wt-pillar-sign:hover {
+  transform: translate(-50%, -52%) perspective(820px) rotateY(10deg) scale(1.04);
+  border-color: var(--cyan);
+  box-shadow:
+    0 20px 44px rgba(0, 0, 0, 0.65),
+    0 0 38px rgba(0, 240, 255, 0.55),
+    0 0 24px rgba(255, 43, 214, 0.25);
+}
+
+.wt-pillar-sign__bar {
+  width: 4px;
+  align-self: stretch;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--cyan), var(--magenta));
+  box-shadow: 0 0 12px var(--cyan);
+}
+
+.wt-pillar-sign__arrow {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(0, 240, 255, 0.14);
+  border: 1px solid rgba(0, 240, 255, 0.45);
+  color: var(--cyan);
+  font-size: 1.2rem;
+  font-weight: 800;
+  flex-shrink: 0;
+  animation: wtNudgeLeft 1.6s ease-in-out infinite;
+}
+
+.wt-pillar-sign__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.wt-pillar-sign__eyebrow {
+  font-family: var(--font-heading);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+
+.wt-pillar-sign__title {
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #ffffff;
+  white-space: nowrap;
+  text-shadow: 0 0 14px rgba(0, 240, 255, 0.45);
+}
+
+.wt-pillar-sign__sub {
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+@keyframes wtPillarGlow {
+  0%, 100% {
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.58), 0 0 24px rgba(0, 240, 255, 0.34);
+  }
+  50% {
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.58), 0 0 38px rgba(0, 240, 255, 0.54);
+  }
+}
+
+@keyframes wtNudgeLeft {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(-4px);
+  }
+}
+
+/* ==========================================================================
+   Parada 3: Floating Holographic Archway Portal Marker
+   ========================================================================== */
+.wt-portal-marker {
+  position: absolute;
+  left: 34.5%;
+  top: 30%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  transition: transform 0.3s var(--ease-out-expo);
+}
+
+.wt-portal-marker:hover {
+  transform: translate(-50%, -54%) scale(1.05);
+}
+
+.wt-portal-marker__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(110deg, rgba(6, 16, 42, 0.88), rgba(38, 12, 52, 0.84));
+  border: 1.5px solid rgba(255, 43, 214, 0.7);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.55),
+    0 0 28px rgba(0, 240, 255, 0.38),
+    0 0 26px rgba(255, 43, 214, 0.36);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  animation: wtFloatPin 3s ease-in-out infinite;
+}
+
+.wt-portal-marker__pulse {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--magenta);
+  box-shadow: 0 0 12px var(--magenta), 0 0 20px var(--cyan);
+}
+
+.wt-portal-marker__label {
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  background: linear-gradient(90deg, #ffffff 0%, var(--cyan) 55%, #ff8be9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  white-space: nowrap;
+}
+
+.wt-portal-marker__beam {
+  width: 2px;
+  height: 28px;
+  background: linear-gradient(180deg, var(--magenta), var(--cyan), transparent);
+  box-shadow: 0 0 10px var(--cyan);
+}
+
+/* ==========================================================================
+   Google Street View Ground-Projected 3D Perspective Chevrons
+   ========================================================================== */
+.wt-sv-chevron {
+  position: absolute;
+  left: 50%;
+  top: 63%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  cursor: pointer;
+  z-index: 8;
+  transition: transform 0.28s var(--ease-out-expo);
+}
+
+.wt-sv-chevron--patio {
+  left: 34.5%;
+  top: 63%;
+}
+
+.wt-sv-chevron--turn {
+  left: 48%;
+  top: 63%;
+}
+
+.wt-sv-chevron:hover {
+  transform: translate(-50%, -53%) scale(1.06);
+}
+
+.wt-sv-chevron:active {
+  transform: translate(-50%, -49%) scale(0.97);
+}
+
+.wt-sv-chevron__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: var(--radius-pill);
+  background: rgba(6, 13, 34, 0.84);
+  border: 1.5px solid rgba(0, 240, 255, 0.65);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  font-family: var(--font-heading);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+  white-space: nowrap;
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.56),
+    0 0 24px rgba(0, 240, 255, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.wt-sv-chevron--patio .wt-sv-chevron__label {
+  border-color: rgba(255, 43, 214, 0.72);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.56),
+    0 0 26px rgba(255, 43, 214, 0.38),
+    0 0 18px rgba(0, 240, 255, 0.26);
+}
+
+.wt-sv-chevron:hover .wt-sv-chevron__label {
+  background: rgba(10, 24, 58, 0.94);
+  border-color: var(--cyan);
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, 0.62),
+    0 0 34px rgba(0, 240, 255, 0.55);
+}
+
+.wt-sv-chevron--patio:hover .wt-sv-chevron__label {
+  border-color: #ff6ee6;
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, 0.62),
+    0 0 38px rgba(255, 43, 214, 0.6),
+    0 0 24px rgba(0, 240, 255, 0.42);
+}
+
+/* 3D Ground-Projected Luminous Street View Pad */
+.wt-sv-pad-wrap {
+  position: relative;
+  width: 146px;
+  height: 78px;
+  display: grid;
+  place-items: center;
+  perspective: 360px;
+}
+
+.wt-sv-pad {
+  position: relative;
+  width: 126px;
+  height: 126px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  transform: rotateX(62deg);
+  background: radial-gradient(circle, rgba(0, 240, 255, 0.34) 0%, rgba(0, 240, 255, 0.14) 52%, rgba(0, 240, 255, 0.02) 76%);
+  border: 2.5px solid rgba(0, 240, 255, 0.85);
+  box-shadow:
+    0 0 32px rgba(0, 240, 255, 0.55),
+    inset 0 0 24px rgba(0, 240, 255, 0.45);
+  transition: transform 0.28s var(--ease-out-expo), box-shadow 0.28s ease;
+}
+
+.wt-sv-chevron--patio .wt-sv-pad {
+  background: radial-gradient(circle, rgba(255, 43, 214, 0.36) 0%, rgba(0, 240, 255, 0.2) 54%, transparent 78%);
+  border-color: rgba(255, 92, 224, 0.9);
+  box-shadow:
+    0 0 34px rgba(255, 43, 214, 0.58),
+    0 0 24px rgba(0, 240, 255, 0.4),
+    inset 0 0 24px rgba(255, 43, 214, 0.42);
+}
+
+.wt-sv-chevron:hover .wt-sv-pad {
+  transform: rotateX(60deg) scale(1.1);
+  box-shadow:
+    0 0 44px rgba(0, 240, 255, 0.82),
+    inset 0 0 30px rgba(0, 240, 255, 0.6);
+}
+
+/* Expanding Sonar Ring on Street View Ground Pad */
+.wt-sv-pad::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 240, 255, 0.7);
+  animation: wtPadRipple 2.1s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+
+.wt-sv-chevron--patio .wt-sv-pad::before {
+  border-color: rgba(255, 43, 214, 0.78);
+}
+
+@keyframes wtPadRipple {
+  0% {
+    transform: scale(0.84);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+}
+
+.wt-sv-pad__svg {
+  width: 68px;
+  height: 68px;
+  color: #ffffff;
+  filter: drop-shadow(0 0 12px rgba(0, 240, 255, 0.95));
+  animation: wtChevronForward 1.45s ease-in-out infinite;
+}
+
+.wt-sv-chevron--turn .wt-sv-pad__svg {
+  animation: wtChevronTurnLeft 1.55s ease-in-out infinite;
+}
+
+.wt-sv-chevron--patio .wt-sv-pad__svg {
+  filter: drop-shadow(0 0 12px rgba(255, 43, 214, 0.95));
+}
+
+@keyframes wtChevronForward {
+  0%, 100% {
+    transform: translateY(4px);
+    opacity: 0.86;
+  }
+  50% {
+    transform: translateY(-7px);
+    opacity: 1;
+  }
+}
+
+@keyframes wtChevronTurnLeft {
+  0%, 100% {
+    transform: translate(3px, 3px);
+    opacity: 0.86;
+  }
+  50% {
+    transform: translate(-7px, -4px);
+    opacity: 1;
+  }
+}
+
+/* ==========================================================================
+   Top Street View Telemetry & Compass Banner
+   ========================================================================== */
+.wt-telemetry {
+  position: absolute;
+  top: calc(var(--hud-height) + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100vw - 24px);
+  pointer-events: none;
+}
+
+.wt-telemetry__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  background: rgba(6, 12, 30, 0.78);
+  border: 1px solid rgba(0, 240, 255, 0.34);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.48), 0 0 18px rgba(0, 240, 255, 0.16);
+  max-width: 100%;
+}
+
+.wt-telemetry__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: rgba(0, 240, 255, 0.14);
+  border: 1px solid rgba(0, 240, 255, 0.4);
+  font-family: var(--font-display);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--cyan);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.wt-telemetry__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 8px var(--cyan);
+  animation: hudPulse 2s ease-in-out infinite;
+}
+
+.wt-telemetry__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wt-telemetry__compass {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding-left: 10px;
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.wt-telemetry__hint {
+  padding: 3px 11px;
+  border-radius: var(--radius-pill);
+  background: rgba(6, 11, 26, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Bottom GPS Mini-Radar / Route Stepper Dock
+   ========================================================================== */
+.wt-dock {
+  position: absolute;
+  left: 50%;
+  bottom: max(14px, env(safe-area-inset-bottom, 14px));
+  transform: translateX(-50%);
+  z-index: 12;
+  width: min(920px, calc(100vw - 24px));
+  padding: 12px 16px;
+  border-radius: 20px;
+  background: rgba(7, 13, 32, 0.84);
+  border: 1px solid rgba(0, 240, 255, 0.3);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow:
+    0 20px 52px rgba(0, 0, 0, 0.62),
+    0 0 26px rgba(0, 240, 255, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  cursor: default;
+}
+
+/* Live GPS Route Stepper */
+.wt-radar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 2px 4px;
+  position: relative;
+}
+
+.wt-radar__node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 4px 2px;
+  border-radius: 10px;
+  color: var(--text-muted);
+  transition: color 0.25s ease, background 0.25s ease;
+}
+
+.wt-radar__node:hover {
+  color: var(--text-main);
+  background: rgba(0, 240, 255, 0.08);
+}
+
+.wt-radar__node::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  left: -50%;
+  right: 50%;
+  height: 2px;
+  background: rgba(166, 182, 216, 0.22);
+  pointer-events: none;
+  z-index: 0;
+  transition: background 0.4s ease, box-shadow 0.4s ease;
+}
+
+.wt-radar__node:first-child::before {
+  display: none;
+}
+
+.wt-radar__node.is-visited::before,
+.wt-radar__node.is-active::before {
+  background: linear-gradient(90deg, var(--cyan), #7c5cff);
+  box-shadow: 0 0 10px rgba(0, 240, 255, 0.55);
+}
+
+.wt-radar__dot {
+  position: relative;
+  z-index: 1;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #142142;
+  border: 2px solid rgba(166, 182, 216, 0.45);
+  transition: transform 0.3s var(--ease-out-expo), background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.wt-radar__node.is-visited .wt-radar__dot {
+  background: var(--cyan);
+  border-color: #ffffff;
+  box-shadow: 0 0 10px rgba(0, 240, 255, 0.7);
+}
+
+.wt-radar__node.is-active .wt-radar__dot {
+  background: var(--magenta);
+  border-color: #ffffff;
+  transform: scale(1.25);
+  box-shadow: 0 0 14px var(--magenta), 0 0 22px rgba(0, 240, 255, 0.7);
+}
+
+.wt-radar__node.is-active .wt-radar__dot::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1.5px solid var(--cyan);
+  animation: wtPadRipple 1.8s ease-out infinite;
+}
+
+.wt-radar__label {
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.wt-radar__node.is-active .wt-radar__label {
+  color: #ffffff;
+  font-weight: 700;
+  text-shadow: 0 0 10px rgba(0, 240, 255, 0.55);
+}
+
+/* Bottom Dock Action Controls */
+.wt-dock__controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.wt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-heading);
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: transform 0.22s var(--ease-out-expo), border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.wt-btn--ghost {
+  color: var(--text-main);
+  background: rgba(14, 24, 52, 0.72);
+  border: 1px solid rgba(0, 240, 255, 0.28);
+}
+
+.wt-btn--ghost:hover {
+  transform: translateY(-1px);
+  border-color: var(--cyan);
+  background: rgba(0, 240, 255, 0.12);
+  box-shadow: 0 0 16px rgba(0, 240, 255, 0.22);
+}
+
+.wt-btn--auto {
+  color: #040814;
+  font-weight: 700;
+  background: linear-gradient(120deg, var(--cyan) 0%, #6ee7ff 52%, #ff6fe8 100%);
+  box-shadow: 0 8px 24px rgba(0, 240, 255, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.wt-btn--auto:hover {
+  transform: translateY(-1px) scale(1.02);
+  box-shadow: 0 10px 28px rgba(0, 240, 255, 0.45), 0 0 22px rgba(255, 43, 214, 0.28);
+}
+
+.wt-btn--auto.is-playing {
+  color: #ffffff;
+  background: linear-gradient(120deg, rgba(255, 43, 214, 0.86), rgba(139, 110, 255, 0.9));
+  border: 1px solid rgba(255, 160, 238, 0.65);
+  box-shadow: 0 8px 26px rgba(255, 43, 214, 0.42);
+}
+
+/* ==========================================================================
+   Responsive Tablet & Mobile (< 768px — Zero Overflow!)
+   ========================================================================== */
+@media (max-width: 900px) {
+  .wt-telemetry__hint {
+    display: none;
+  }
+
+  .wt-holo-pin--blue {
+    left: 22%;
+    top: 32%;
+  }
+
+  .wt-holo-pin--green {
+    left: 78%;
+    top: 32%;
+  }
+
+  .wt-pillar-sign {
+    left: 28%;
+    top: 38%;
+  }
+}
+
+@media (max-width: 767px) {
+  .wt-telemetry {
+    top: calc(var(--hud-height) + 8px);
+    width: calc(100vw - 20px);
+  }
+
+  .wt-telemetry__pill {
+    padding: 6px 12px;
+    gap: 8px;
+  }
+
+  .wt-telemetry__title {
+    font-size: 0.78rem;
+  }
+
+  .wt-telemetry__compass {
+    display: none;
+  }
+
+  /* Keep spatial pins crisp & unclipped on 390px screens (accounting for camera rig bleed) */
+  .wt-holo-pin--blue {
+    left: 7%;
+    top: 30%;
+    transform: translate(0, -50%);
+    align-items: flex-start;
+  }
+
+  .wt-holo-pin--green {
+    left: auto;
+    right: 7%;
+    top: 40%;
+    transform: translate(0, -50%);
+    align-items: flex-end;
+  }
+
+  .wt-holo-pin--courtyard {
+    display: none;
+  }
+
+  .wt-holo-pin__card {
+    padding: 6px 10px;
+  }
+
+  .wt-holo-pin__text {
+    font-size: 0.6rem;
+    letter-spacing: 0.05em;
+  }
+
+  .wt-holo-pin__stem {
+    height: 18px;
+  }
+
+  /* Center the iconic pillar sign cleanly on narrow portrait screens */
+  .wt-pillar-sign {
+    left: 50%;
+    top: 35%;
+    transform: translate(-50%, -50%);
+    max-width: calc(100vw - 32px);
+    padding: 10px 14px;
+    gap: 10px;
+  }
+
+  .wt-pillar-sign:hover {
+    transform: translate(-50%, -50%) scale(1.02);
+  }
+
+  .wt-pillar-sign__title {
+    font-size: 0.74rem;
+    white-space: normal;
+  }
+
+  /* On portrait mobile, object-fit:cover centers patio photo slightly differently,
+     so center archway marker & chevron cleanly for comfortable tapping */
+  .wt-portal-marker {
+    left: 44%;
+    top: 29%;
+  }
+
+  .wt-portal-marker__badge {
+    padding: 8px 14px;
+  }
+
+  .wt-portal-marker__label {
+    font-size: 0.74rem;
+  }
+
+  .wt-sv-chevron,
+  .wt-sv-chevron--turn,
+  .wt-sv-chevron--patio {
+    left: 50%;
+    top: 59%;
+    max-width: calc(100vw - 24px);
+  }
+
+  .wt-sv-chevron__label {
+    padding: 8px 14px;
+    font-size: 0.8rem;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .wt-sv-pad-wrap {
+    width: 118px;
+    height: 62px;
+  }
+
+  .wt-sv-pad {
+    width: 100px;
+    height: 100px;
+  }
+
+  .wt-sv-pad__svg {
+    width: 52px;
+    height: 52px;
+  }
+
+  .wt-dock {
+    width: calc(100vw - 16px);
+    padding: 10px 10px;
+    border-radius: 16px;
+    gap: 8px;
+    bottom: max(10px, env(safe-area-inset-bottom, 10px));
+  }
+
+  .wt-radar {
+    gap: 2px;
+    padding: 0;
+  }
+
+  .wt-radar__label {
+    font-size: 0.6rem;
+  }
+
+  .wt-radar__dot {
+    width: 10px;
+    height: 10px;
+  }
+
+  .wt-dock__controls {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-top: 6px;
+  }
+
+  .wt-btn {
+    min-height: 38px;
+    padding: 7px 11px;
+    font-size: 0.75rem;
+    flex: 1 1 auto;
+  }
+
+  .wt-btn--auto {
+    order: -1;
+    flex: 1 0 100%;
+  }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .wt-camera-rig.is-stepping,
+  .wt-holo-pin__card,
+  .wt-pillar-sign,
+  .wt-pillar-sign__arrow,
+  .wt-portal-marker__badge,
+  .wt-sv-pad::before,
+  .wt-sv-pad__svg,
+  .wt-radar__node.is-active .wt-radar__dot::after {
+    animation: none !important;
+  }
+
+  .wt-layer,
+  .wt-wp-layer {
+    transition-duration: 0.15s !important;
+  }
+}
